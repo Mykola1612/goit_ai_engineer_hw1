@@ -2,16 +2,35 @@
 
 Search TV series posters by title. Data comes from the open [TVmaze API](https://www.tvmaze.com/api); no API key is needed.
 
-Current state: an empty page with a favicon. It follows the system light or dark theme. Nothing else is built yet.
+Current state: the home page shows a catalog of 24 series posters with title and rating; genres slide up on hover, touch or keyboard focus. It follows the system light or dark theme. Search is not built yet.
 
 Built with Next.js, TypeScript and Tailwind CSS.
 
 ## Run
 
-```bash
-npm install
-npm run dev
-```
+1. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Create the local settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. All data comes from the public TVmaze server. `.env.example` has no value on purpose, so add the server address to your local `.env`:
+
+   ```
+   TVMAZE_API_URL=https://api.tvmaze.com
+   ```
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
 
 Open http://localhost:3000.
 
@@ -21,3 +40,5 @@ Open http://localhost:3000.
 - `npm run build`: production build
 - `npm start`: run the production build
 - `npm run lint`: ESLint
+- `npm run format`: format the code with Prettier
+- `npm run format:check`: check formatting without changes
