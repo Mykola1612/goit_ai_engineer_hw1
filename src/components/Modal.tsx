@@ -80,11 +80,11 @@ export function Modal({ children }: { children: ReactNode }) {
           event.target === event.currentTarget && !isDoubleClick();
       }}
       onClick={handleClick}
-      className="scroll-fancy [--scrollbar-thumb:var(--color-amber-400)] fixed inset-0 m-0 size-full max-h-none max-w-none grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain bg-transparent px-4 py-[15px] text-foreground [scrollbar-gutter:stable] backdrop:bg-black/75 open:grid"
+      className="scroll-fancy [--scrollbar-thumb:var(--color-amber-400)] fixed inset-0 m-0 size-full max-h-none max-w-none overflow-y-auto overscroll-contain bg-transparent px-4 py-[15px] text-foreground [scrollbar-gutter:stable] backdrop:bg-black/75 open:flex"
     >
       {/* The least height keeps the window in place when the data replaces the
           loading state, which is shorter. */}
-      <div className="relative m-auto min-h-[calc(100dvh-30px)] w-full max-w-4xl rounded-lg bg-background p-5 sm:min-h-[min(100dvh-30px,46rem)] pr-18 md:px-8 md:py-12 md:pr-18">
+      <div className="relative m-auto min-h-[calc(100dvh-30px)] w-full min-w-0 max-w-4xl rounded-lg bg-background p-5 sm:min-h-[min(100dvh-30px,46rem)] pr-18 md:px-8 md:py-12 md:pr-18">
         <button
           type="button"
           aria-label="Close"
