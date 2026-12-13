@@ -2,7 +2,11 @@
 
 import Form from "next/form";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import {
+  useRouter,
+  useSearchParams,
+  useSelectedLayoutSegment,
+} from "next/navigation";
 import {
   type SubmitEvent,
   useEffect,
@@ -37,6 +41,7 @@ function useIsPageLoaded(): boolean {
 
 export function SearchForm() {
   const router = useRouter();
+  const segment = useSelectedLayoutSegment();
   const isPageLoaded = useIsPageLoaded();
   const urlQuery = normalizeSearchQuery(useSearchParams().get("query") ?? "");
   const [isTooLong, setIsTooLong] = useState(false);
@@ -83,6 +88,11 @@ export function SearchForm() {
     inputRef.current?.focus();
   }
 
+  // Every page has the search except the 404 page.
+  if (segment === "/_not-found") {
+    return null;
+  }
+
   return (
     <Form action="/" role="search" onSubmit={handleSubmit} className="pb-6">
       <label htmlFor="search-query" className="sr-only">
@@ -103,13 +113,13 @@ export function SearchForm() {
           }
           aria-invalid={isTooLong}
           aria-describedby={isTooLong ? ERROR_ID : undefined}
-          className="min-w-0 grow basis-full rounded-lg border border-neutral-500 bg-background px-4 py-2.5 text-foreground outline-offset-2 outline-accent placeholder:text-neutral-600 focus-visible:outline-2 aria-invalid:border-red-700 sm:basis-0 dark:placeholder:text-neutral-400 dark:aria-invalid:border-red-400"
+          className="min-w-0 grow basis-full rounded-lg border border-neutral-500 bg-background px-4 py-2.5 text-foreground outline-offset-2 outline-accent placeholder:text-neutral-600 focus-visible:border-accent focus-visible:outline-2 aria-invalid:border-red-700 sm:basis-0 dark:placeholder:text-neutral-400 dark:aria-invalid:border-red-400"
         />
         {urlQuery !== "" && (
           <Link
             href="/"
             onNavigate={handleClear}
-            className="grow rounded-lg border border-neutral-500 px-5 py-2.5 text-center font-bold outline-offset-2 outline-accent hover:border-accent hover:text-accent focus-visible:outline-2 sm:grow-0"
+            className="grow rounded-lg border border-neutral-500 px-5 py-2.5 text-center font-bold outline-offset-2 outline-accent hover:border-accent hover:text-accent focus-visible:border-accent focus-visible:outline-2 sm:grow-0"
           >
             Clear
           </Link>

@@ -1,13 +1,24 @@
 @import "tailwindcss";
 
+/* Dark when the user chose it, or when there is no choice and the system is dark. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #fafafa;
   --foreground: #171717;
   --accent: #b45309;
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
+  @variant dark {
     --background: #0a0a0a;
     --foreground: #fafafa;
     --accent: #fbbf24;
