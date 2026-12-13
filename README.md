@@ -2,7 +2,7 @@
 
 Search TV series posters by title. Data comes from the open [TVmaze API](https://www.tvmaze.com/api); no API key is needed.
 
-Current state: the home page shows a catalog of 24 series posters with title and rating; genres slide up on hover, touch or keyboard focus. It follows the system light or dark theme. Search is not built yet.
+Current state: the home page shows a catalog of 24 series posters with title and rating; genres slide up on hover, touch or keyboard focus. The search field above the posters finds series by title, in Latin or Cyrillic letters, and shows up to 10 results (a TVmaze limit). The site follows the system light or dark theme.
 
 Built with Next.js, TypeScript and Tailwind CSS.
 

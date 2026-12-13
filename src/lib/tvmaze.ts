@@ -12,14 +12,14 @@ export type Show = {
   image: { medium: string; original: string } | null;
 };
 
-function requestShows(apiUrl: string): Promise<Response> {
-  return fetch(new URL("/shows?page=0", apiUrl), {
+function request(path: string, apiUrl: string): Promise<Response> {
+  return fetch(new URL(path, apiUrl), {
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 }
 
-export async function getShows(): Promise<Show[]> {
+async function fetchFromTvmaze<T>(path: string): Promise<T> {
   const apiUrl = process.env.TVMAZE_API_URL;
   if (!apiUrl) {
     throw new Error(
@@ -27,16 +27,28 @@ export async function getShows(): Promise<Show[]> {
     );
   }
 
-  let response = await requestShows(apiUrl);
+  let response = await request(path, apiUrl);
   if (response.status === TOO_MANY_REQUESTS) {
     await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-    response = await requestShows(apiUrl);
+    response = await request(path, apiUrl);
   }
 
   if (!response.ok) {
     throw new Error(`TVmaze request failed with status ${response.status}`);
   }
 
-  const shows: Show[] = await response.json();
+  return response.json();
+}
+
+export async function getShows(): Promise<Show[]> {
+  const shows = await fetchFromTvmaze<Show[]>("/shows?page=0");
   return shows.slice(0, SHOWS_COUNT);
+}
+
+export async function searchShows(query: string): Promise<Show[]> {
+  const params = new URLSearchParams({ q: query });
+  const results = await fetchFromTvmaze<{ show: Show }[]>(
+    `/search/shows?${params}`,
+  );
+  return results.map(({ show }) => show);
 }

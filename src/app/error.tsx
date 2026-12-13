@@ -1,16 +1,28 @@
 "use client";
 
-import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 type ErrorPageProps = {
   error: unknown;
+  reset: () => void;
   retry: () => void;
 };
 
-export default function ErrorPage({ error, retry }: ErrorPageProps) {
+export default function ErrorPage({ error, reset, retry }: ErrorPageProps) {
+  const query = useSearchParams().get("query");
+  const failedQuery = useRef(query);
+
   useEffect(() => {
     console.error(error);
   }, [error]);
+
+  // Next.js clears the error only when the path changes, not the query.
+  useEffect(() => {
+    if (query !== failedQuery.current) {
+      reset();
+    }
+  }, [query, reset]);
 
   return (
     <div role="alert" className="grid justify-items-center gap-4 py-24">

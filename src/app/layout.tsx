@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SearchForm } from "@/components/SearchForm";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +17,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Series<span className="text-accent">Pix</span>
           </h1>
         </header>
+        <Suspense>
+          <SearchForm />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="py-8 text-sm">
           Data and images:{" "}
