@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Footer } from "@/components/Footer";
 import { InlineScript } from "@/components/InlineScript";
 import { SearchForm } from "@/components/SearchForm";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -11,11 +12,11 @@ export const metadata: Metadata = {
   description: "Search TV series posters by title.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className="scheme-light-dark data-[theme=dark]:scheme-dark data-[theme=light]:scheme-only-light"
+      className="scroll-fancy bg-background [scrollbar-gutter:stable] has-[dialog[open]]:[scrollbar-gutter:auto] scheme-light-dark has-[dialog[open]]:overflow-hidden has-[dialog[open]]:pr-(--page-scrollbar-width) data-[theme=dark]:scheme-dark data-[theme=light]:scheme-only-light"
       suppressHydrationWarning
     >
       <head>
@@ -32,22 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SearchForm />
         </Suspense>
         <main className="flex-1">{children}</main>
-        <footer className="py-8 text-center text-sm">
-          Data and images:{" "}
-          <a
-            href="https://www.tvmaze.com"
-            className="text-accent underline underline-offset-4"
-          >
-            TVmaze
-          </a>
-          , licensed under{" "}
-          <a
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-            className="text-accent underline underline-offset-4"
-          >
-            CC BY-SA 4.0
-          </a>
-        </footer>
+        <Footer />
+        {modal}
       </body>
     </html>
   );

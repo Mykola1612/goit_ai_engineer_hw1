@@ -1,6 +1,9 @@
+import { cache } from "react";
+
 const REQUEST_TIMEOUT_MS = 10_000;
 const RETRY_DELAY_MS = 2_000;
 const TOO_MANY_REQUESTS = 429;
+const NOT_FOUND = 404;
 
 export const SHOWS_COUNT = 24;
 
@@ -11,6 +14,31 @@ export type Show = {
   rating: { average: number | null };
   image: { medium: string; original: string } | null;
 };
+
+export type Season = {
+  number: number;
+  episodeOrder: number | null;
+  premiereDate: string | null;
+};
+
+export type CastMember = {
+  person: { id: number; name: string };
+  character: { name: string | null };
+};
+
+export type ShowDetails = Show & {
+  status: string | null;
+  premiered: string | null;
+  ended: string | null;
+  summary: string | null;
+  _embedded: { seasons: Season[]; cast: CastMember[] };
+};
+
+class TvmazeError extends Error {
+  constructor(readonly status: number) {
+    super(`TVmaze request failed with status ${status}`);
+  }
+}
 
 function request(path: string, apiUrl: string): Promise<Response> {
   return fetch(new URL(path, apiUrl), {
@@ -34,7 +62,7 @@ async function fetchFromTvmaze<T>(path: string): Promise<T> {
   }
 
   if (!response.ok) {
-    throw new Error(`TVmaze request failed with status ${response.status}`);
+    throw new TvmazeError(response.status);
   }
 
   return response.json();
@@ -52,3 +80,26 @@ export async function searchShows(query: string): Promise<Show[]> {
   );
   return results.map(({ show }) => show);
 }
+
+/**
+ * Null when there is no such show. The id comes from the address, so it can be
+ * any text. Cached for one request: the page and its metadata both need it.
+ */
+export const getShowDetails = cache(
+  async (id: string): Promise<ShowDetails | null> => {
+    if (!/^[1-9]\d{0,8}$/.test(id)) {
+      return null;
+    }
+
+    try {
+      return await fetchFromTvmaze<ShowDetails>(
+        `/shows/${id}?embed[]=seasons&embed[]=cast`,
+      );
+    } catch (error) {
+      if (error instanceof TvmazeError && error.status === NOT_FOUND) {
+        return null;
+      }
+      throw error;
+    }
+  },
+);

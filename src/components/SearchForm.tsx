@@ -43,10 +43,20 @@ export function SearchForm() {
   const router = useRouter();
   const segment = useSelectedLayoutSegment();
   const isPageLoaded = useIsPageLoaded();
-  const urlQuery = normalizeSearchQuery(useSearchParams().get("query") ?? "");
+  const isModalOpen = useSelectedLayoutSegment("modal") !== null;
+  const currentQuery = normalizeSearchQuery(
+    useSearchParams().get("query") ?? "",
+  );
+  const [urlQuery, setUrlQuery] = useState(currentQuery);
   const [isTooLong, setIsTooLong] = useState(false);
   const lastQueryRef = useRef(urlQuery);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // The modal has its own address without the query, but the results of the
+  // search are still under it. Keep the last query until the modal is closed.
+  if (!isModalOpen && urlQuery !== currentQuery) {
+    setUrlQuery(currentQuery);
+  }
 
   // Follow the address after Back or Forward. When this form changed the
   // address itself, keep the field: the user may already be typing again.
@@ -56,6 +66,14 @@ export function SearchForm() {
       setInputValue(urlQuery);
     }
   }, [urlQuery]);
+
+  // Opening the modal cancels a search that is still loading. Forget that
+  // search, or the form would ignore the same title when it is sent again.
+  useEffect(() => {
+    if (isModalOpen) {
+      lastQueryRef.current = urlQuery;
+    }
+  }, [isModalOpen, urlQuery]);
 
   function setInputValue(value: string) {
     if (inputRef.current) {
@@ -88,8 +106,8 @@ export function SearchForm() {
     inputRef.current?.focus();
   }
 
-  // Every page has the search except the 404 page.
-  if (segment === "/_not-found") {
+  // The 404 page and the page of one series have no search.
+  if (segment === "/_not-found" || segment === "shows") {
     return null;
   }
 
